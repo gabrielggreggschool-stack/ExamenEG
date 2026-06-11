@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Sumario · Etimologías Grecolatinas · 6° CS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --azul:#1f3a5f; --azul2:#2c5282; --crema:#f7f5ef; --borde:#d8d2c4;
+    --verde:#2f855a; --rojo:#c53030; --gris:#6b7280; --dorado:#b7791f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;
+    background:#e9e6dd; color:#1a1a1a; line-height:1.5;
+  }
+  .pantalla{display:none;}
+  .pantalla.activa{display:block;}
+
+  .header-escuela{
+    background:var(--azul); color:#fff; padding:14px 18px; border-radius:8px;
+    text-align:center; margin-bottom:18px;
+  }
+  .header-escuela h1{margin:0; font-size:17px; letter-spacing:.3px;}
+  .header-escuela p{margin:4px 0 0; font-size:12px; opacity:.9;}
+
+  .contenedor{max-width:900px; margin:0 auto; padding:22px 16px 60px;}
+
+  .tarjeta{
+    background:#fff; border:1px solid var(--borde); border-radius:10px;
+    padding:26px; box-shadow:0 4px 18px rgba(0,0,0,.06);
+  }
+  .tarjeta h2{margin-top:0; color:var(--azul); font-size:20px;}
+  .datos-examen{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px 22px;
+    font-size:14px; margin:18px 0; padding:16px; background:var(--crema);
+    border:1px solid var(--borde); border-radius:8px;
+  }
+  .datos-examen div span{font-weight:700; color:var(--azul2);}
+  .instrucciones{
+    background:#fdf6e3; border-left:4px solid var(--dorado);
+    padding:14px 16px; border-radius:6px; font-size:14px; margin:18px 0;
+  }
+  .instrucciones ul{margin:8px 0 0; padding-left:20px;}
+  .instrucciones li{margin:4px 0;}
+  .campo-nombre{margin:20px 0 6px;}
+  .campo-nombre label{display:block; font-weight:700; margin-bottom:6px; color:var(--azul);}
+  .campo-nombre input{
+    width:100%; padding:12px 14px; font-size:16px; border:2px solid var(--borde);
+    border-radius:8px; outline:none;
+  }
+  .campo-nombre input:focus{border-color:var(--azul2);}
+  .aviso-error{color:var(--rojo); font-size:13px; margin-top:6px; display:none;}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:none; cursor:pointer; font-size:15px; font-weight:700;
+    padding:13px 24px; border-radius:8px; transition:.15s;
+  }
+  .btn-primario{background:var(--azul); color:#fff;}
+  .btn-primario:hover{background:var(--azul2);}
+  .btn-secundario{background:#fff; color:var(--azul); border:2px solid var(--azul);}
+  .btn-secundario:hover{background:var(--crema);}
+  .btn-verde{background:var(--verde); color:#fff;}
+  .btn-verde:hover{filter:brightness(1.1);}
+  .btn-fila{display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;}
+
+  .barra-examen{
+    position:sticky; top:0; z-index:50; background:var(--azul); color:#fff;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 16px; border-radius:0 0 8px 8px; box-shadow:0 2px 10px rgba(0,0,0,.18);
+    flex-wrap:wrap; gap:8px;
+  }
+  .barra-examen .alumno{font-size:13px;}
+  .barra-examen .alumno b{font-size:15px;}
+  .reloj{
+    font-size:20px; font-weight:800; font-variant-numeric:tabular-nums;
+    background:rgba(255,255,255,.14); padding:6px 14px; border-radius:8px;
+  }
+  .reloj.alerta{background:var(--rojo); animation:parpadeo 1s infinite;}
+  @keyframes parpadeo{50%{opacity:.55;}}
+  .barra-examen .acciones{display:flex; gap:8px;}
+  .barra-examen .mini{
+    background:rgba(255,255,255,.16); color:#fff; border:none; cursor:pointer;
+    font-size:13px; font-weight:700; padding:7px 12px; border-radius:7px;
+  }
+  .barra-examen .mini:hover{background:rgba(255,255,255,.3);}
+
+  .seccion{
+    background:#fff; border:1px solid var(--borde); border-radius:10px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 3px 14px rgba(0,0,0,.05);
+  }
+  .seccion h3{
+    margin:0 0 14px; color:#fff; background:var(--azul2); padding:10px 14px;
+    border-radius:7px; font-size:15px; text-transform:uppercase; letter-spacing:.4px;
+  }
+  .seccion .nota{font-size:13px; color:var(--gris); margin:-6px 0 14px;}
+
+  .relacion{display:grid; grid-template-columns:1.45fr 1fr; gap:24px;}
+  @media(max-width:680px){ .relacion{grid-template-columns:1fr;} }
+  .col-items .item-rel{display:flex; align-items:flex-start; gap:8px; margin:9px 0; font-size:14px;}
+  .par-input{
+    width:46px; min-width:46px; text-align:center; text-transform:uppercase;
+    padding:6px 0; border:2px solid var(--borde); border-radius:6px; font-size:15px;
+    font-weight:700; outline:none;
+  }
+  .par-input:focus{border-color:var(--azul2);}
+  .col-ops{background:var(--crema); border:1px solid var(--borde); border-radius:8px; padding:14px 16px;}
+  .col-ops .op{display:flex; gap:8px; margin:8px 0; font-size:15px;}
+  .col-ops .op b{color:var(--azul); min-width:22px;}
+
+  .grid-sig{display:grid; grid-template-columns:repeat(2,1fr); gap:10px 22px;}
+  @media(max-width:680px){ .grid-sig{grid-template-columns:1fr;} }
+  .raiz{display:flex; align-items:center; gap:8px; font-size:14px;}
+  .raiz .num{font-weight:700; color:var(--azul2); min-width:30px;}
+  .raiz .palabra{font-weight:700; min-width:92px;}
+  .raiz input{
+    flex:1; padding:7px 10px; border:2px solid var(--borde); border-radius:6px;
+    font-size:14px; outline:none; text-transform:uppercase;
+  }
+  .raiz input:focus{border-color:var(--azul2);}
+
+  .grid-pd{display:grid; grid-template-columns:repeat(2,1fr); gap:10px 22px;}
+  @media(max-width:680px){ .grid-pd{grid-template-columns:1fr;} }
+  .pd-item{display:flex; align-items:center; gap:8px; font-size:14px;}
+  .pd-item .num{font-weight:700; color:var(--azul2); min-width:30px;}
+  .pd-item .palabra{flex:1; font-weight:600;}
+  .pd-input{
+    width:46px; text-align:center; text-transform:uppercase; padding:6px 0;
+    border:2px solid var(--borde); border-radius:6px; font-size:15px; font-weight:700; outline:none;
+  }
+  .pd-input:focus{border-color:var(--azul2);}
+
+  .resumen-final{
+    background:var(--azul); color:#fff; border-radius:12px; padding:26px;
+    text-align:center; margin-bottom:20px;
+  }
+  .resumen-final h2{margin:0 0 4px; font-size:22px;}
+  .resumen-final .marcador{
+    display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin-top:18px;
+  }
+  .resumen-final .caja{
+    background:rgba(255,255,255,.12); border-radius:10px; padding:14px 22px; min-width:120px;
+  }
+  .resumen-final .caja .n{font-size:30px; font-weight:800; display:block;}
+  .resumen-final .caja .l{font-size:12px; opacity:.85; text-transform:uppercase; letter-spacing:.5px;}
+
+  .rev-item{padding:9px 12px; border-radius:7px; margin:6px 0; font-size:14px;}
+  .rev-ok{background:#e8f5ee; border-left:4px solid var(--verde);}
+  .rev-mal{background:#fdeaea; border-left:4px solid var(--rojo);}
+  .rev-item .tu{color:var(--rojo); font-weight:700;}
+  .rev-item .correcta{color:var(--verde); font-weight:700;}
+  .rev-item .ico{font-weight:800; margin-right:6px;}
+
+  .estado-envio{
+    font-size:14px; padding:12px 14px; border-radius:8px; margin-top:14px; display:none;
+  }
+  .estado-envio.ok{display:block; background:#e8f5ee; border-left:4px solid var(--verde); color:#22543d;}
+  .estado-envio.error{display:block; background:#fdeaea; border-left:4px solid var(--rojo); color:#742a2a;}
+  .estado-envio.info{display:block; background:#ebf4ff; border-left:4px solid var(--azul2); color:#1f3a5f;}
+
+  .overlay{
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.55);
+    z-index:200; align-items:center; justify-content:center; padding:18px;
+  }
+  .overlay.activa{display:flex;}
+  .modal{
+    background:#fff; border-radius:12px; padding:26px; max-width:420px; width:100%;
+    text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.3);
+  }
+  .modal h3{margin:0 0 10px; color:var(--azul); font-size:19px;}
+  .modal p{font-size:14px; color:#333; margin:0 0 20px;}
+  .modal input{
+    width:100%; padding:10px 12px; font-size:15px; border:2px solid var(--borde);
+    border-radius:8px; outline:none; margin-bottom:16px; text-align:center;
+  }
+  .modal .btn-fila{justify-content:center; margin-top:0;}
+  .iconmodal{font-size:42px; margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<!-- ============ PANTALLA INICIO ============ -->
+<div id="pantallaInicio" class="pantalla activa">
+  <div class="contenedor">
+    <div class="header-escuela">
+      <h1>ESCUELA DE BACHILLERES GREGG · 30PBH0472B</h1>
+      <p>SISTEMA: ESCOLARIZADO · TURNO: MATUTINO · ZONA: 6</p>
+    </div>
+    <div class="tarjeta">
+      <h2>Examen Sumario · Etimologías Grecolatinas</h2>
+      <div class="datos-examen">
+        <div><span>Asignatura:</span> Etimologías Grecolatinas</div>
+        <div><span>Semestre:</span> 6°</div>
+        <div><span>Área:</span> Ciencias Sociales (CS)</div>
+        <div><span>Tipo de examen:</span> Sumario</div>
+        <div><span>Docente:</span> Lic. Imelda Ataxca Jara</div>
+        <div><span>Duración:</span> 50 minutos</div>
+        <div><span>Reactivos:</span> 50</div>
+        <div><span>Modalidad:</span> En línea</div>
+      </div>
+
+      <div class="instrucciones">
+        <b>Instrucciones generales</b>
+        <ul>
+          <li>El examen consta de <b>50 reactivos</b> divididos en 3 secciones.</li>
+          <li>Dispones de <b>50 minutos</b>. Al agotarse el tiempo, el examen se enviará automáticamente.</li>
+          <li>El tiempo corre desde que presionas «Comenzar examen», <b>aunque cierres la ventana</b>. Si la cierras por accidente, al volver a abrir el archivo tus respuestas seguirán guardadas.</li>
+          <li>En la sección de significados <b>se toma en cuenta la ortografía</b>: las respuestas deben estar bien escritas y con acentos.</li>
+          <li>Una vez enviado el examen <b>no podrás volver a editar</b> tus respuestas.</li>
+          <li>Abre este archivo en <b>Chrome o Edge</b> para que todo funcione correctamente.</li>
+        </ul>
+      </div>
+
+      <div class="campo-nombre">
+        <label for="inpNombre">Nombre completo del alumno</label>
+        <input id="inpNombre" type="text" placeholder="Escribe aquí tu nombre" autocomplete="off">
+        <div id="errNombre" class="aviso-error">Por favor escribe tu nombre para comenzar.</div>
+      </div>
+
+      <div class="btn-fila">
+        <button class="btn btn-primario" onclick="iniciarExamen()">▶ Comenzar examen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANTALLA EXAMEN ============ -->
+<div id="pantallaExamen" class="pantalla">
+  <div class="barra-examen">
+    <div class="alumno">Alumno:<br><b id="lblAlumno">—</b></div>
+    <div id="reloj" class="reloj">50:00</div>
+    <div class="acciones">
+      <button class="mini" onclick="activarPantallaCompleta()">⛶ Pantalla completa</button>
+      <button class="mini" onclick="pedirEnvio()">✔ Terminar</button>
+    </div>
+  </div>
+
+  <div class="contenedor">
+
+    <div class="seccion">
+      <h3>I. Lee y relaciona las columnas</h3>
+      <p class="nota">Escribe dentro del paréntesis la letra de la opción de la columna derecha que corresponda.</p>
+      <div class="relacion">
+        <div class="col-items" id="colItems"></div>
+        <div class="col-ops" id="colOpciones"></div>
+      </div>
+    </div>
+
+    <div class="seccion">
+      <h3>II. Escribe el significado de las palabras de origen griego</h3>
+      <p class="nota">Anota el significado de cada raíz o partícula. <b>Cuida tu ortografía: se requieren acentos y escritura correcta.</b></p>
+      <div class="grid-sig" id="gridSignificados"></div>
+    </div>
+
+    <div class="seccion">
+      <h3>III. Escribe P si la partícula griega es pseudoprefijo o D si es pseudodesinencia</h3>
+      <p class="nota">Escribe únicamente la letra <b>P</b> o <b>D</b> dentro del paréntesis.</p>
+      <div class="grid-pd" id="gridPD"></div>
+    </div>
+
+    <div class="btn-fila">
+      <button class="btn btn-primario" onclick="pedirEnvio()">✔ Terminar y enviar examen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANTALLA RESULTADOS ============ -->
+<div id="pantallaResultados" class="pantalla">
+  <div class="contenedor" id="contenidoResultados"></div>
+  <div class="contenedor" style="padding-top:0;">
+    <div id="estadoEnvio" class="estado-envio"></div>
+    <div class="btn-fila">
+      <button class="btn btn-primario" onclick="descargarPDF()">⬇ Descargar resultados en PDF</button>
+      <button class="btn btn-verde" onclick="reenviarMaestra()">📨 Enviar resultados a la maestra</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODALES ============ -->
+<div id="modalEnvio" class="overlay">
+  <div class="modal">
+    <div class="iconmodal">📋</div>
+    <h3>¿Estás seguro de completar esta acción?</h3>
+    <p>Una vez que envíes el examen no podrás volver a editar tus respuestas.</p>
+    <div class="btn-fila">
+      <button class="btn btn-secundario" onclick="cerrarModal('modalEnvio')">Cancelar</button>
+      <button class="btn btn-primario" onclick="enviarExamen()">Sí, enviar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalEscape" class="overlay">
+  <div class="modal">
+    <div class="iconmodal">⚠️</div>
+    <h3>¿Estás seguro de completar esta acción?</h3>
+    <p>Estás por salir de la pantalla completa o cerrar el examen. Tus respuestas se guardan automáticamente, pero el tiempo sigue corriendo.</p>
+    <div class="btn-fila">
+      <button class="btn btn-secundario" onclick="cerrarModal('modalEscape')">Volver al examen</button>
+      <button class="btn btn-primario" onclick="cerrarModal('modalEscape')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de reinicio oculto (solo docente, Ctrl+Alt+G) -->
+<div id="modalDocente" class="overlay">
+  <div class="modal">
+    <div class="iconmodal">🔑</div>
+    <h3>Acceso del docente</h3>
+    <p>Escribe la clave del docente para reiniciar el examen en esta computadora.</p>
+    <input id="inpClaveDocente" type="password" placeholder="Clave del docente">
+    <div id="errClave" class="aviso-error" style="margin:-8px 0 12px;">Clave incorrecta.</div>
+    <div class="btn-fila">
+      <button class="btn btn-secundario" onclick="cerrarModal('modalDocente')">Cancelar</button>
+      <button class="btn btn-primario" onclick="confirmarReinicioDocente()">Reiniciar examen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — EDITA SOLO ESTA PARTE
+   =====================================================================
+   PARA QUE LOS RESULTADOS LLEGUEN A TU HOJA DE CÁLCULO:
+   1) Ve a https://script.google.com con gabrielggreggschool@gmail.com
+      y crea un "Nuevo proyecto".
+   2) Borra el código y pega el script de Apps Script (te lo paso aparte).
+   3) Pon el ID de tu hoja de cálculo dentro del script.
+   4) Implementar > Nueva implementación > Aplicación web >
+      Ejecutar como: Yo  /  Acceso: Cualquier usuario  >  Implementar.
+   5) Copia la URL de la aplicación web (https://script.google.com/macros/s/...)
+      y pégala aquí abajo entre las comillas. Guarda el archivo. ¡Listo!
+===================================================================== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyND4KtK5_Irwz8ZOsVPbVtxogM8Ofa8ddCL4W2IF1GMGFuScC2UiKpPnWbDKERK7_W/exec";
+const CLAVE_DOCENTE = "GREGG2026";   /* clave para reiniciar (presiona la tecla D 5 veces) */
+/* ===================================================================== */
+
+const CLAVE_ESTADO = "examen_etim_6cs_v3";
+const DURACION_SEG = 50*60;
+
+/* ================= DATOS DEL EXAMEN ================= */
+const itemsRelacion = [
+  {n:1, texto:"Está formada por cuñas, inventada por los sumerios.", resp:"F"},
+  {n:2, texto:"Se llaman así a los casos o función de las palabras.", resp:"D"},
+  {n:3, texto:"Gobierno de cuatro jefes.", resp:"J"},
+  {n:4, texto:"Es un adjetivo cardinal.", resp:"E"},
+  {n:5, texto:"Este es un ejemplo de pseudoprefijo.", resp:"B"},
+  {n:6, texto:"Es otra partícula que significa «a través de».", resp:"G"},
+  {n:7, texto:"Se conoce como falso sufijo.", resp:"I"},
+  {n:8, texto:"Significa «en el propio origen».", resp:"A"},
+  {n:9, texto:"Obsesión a estar triste.", resp:"H"},
+  {n:10, texto:"Es un ejemplo de preposición, significa «fuera».", resp:"C"},
+];
+const opcionesRelacion = [
+  {l:"A", texto:"AUTÓGENA"},
+  {l:"B", texto:"Αηρεω"},
+  {l:"C", texto:"Εξ- ηξω"},
+  {l:"D", texto:"DECLINACIONES"},
+  {l:"E", texto:"ϖηντε"},
+  {l:"F", texto:"CUNEIFORME"},
+  {l:"G", texto:"δια"},
+  {l:"H", texto:"LUPEMANIA"},
+  {l:"I", texto:"μητρων"},
+  {l:"J", texto:"τετραρκια"},
+];
+
+const significados = [
+  {n:11, palabra:"GINECO",  ac:["MUJER"]},
+  {n:12, palabra:"OLIGOS",  ac:["MATRIMONIO","POCOS"]},
+  {n:13, palabra:"DERMA",   ac:["PIEL"]},
+  {n:14, palabra:"CRIPTO",  ac:["OCULTO"]},
+  {n:15, palabra:"DECA",    ac:["DIEZ"]},
+  {n:16, palabra:"ISMO",    ac:["DOCTRINA"]},
+  {n:17, palabra:"KATA",    ac:["SOBRE"]},
+  {n:18, palabra:"IPPO",    ac:["CABALLO"]},
+  {n:19, palabra:"IDRO",    ac:["AGUA"]},
+  {n:20, palabra:"NECROS",  ac:["CADÁVER"]},
+  {n:21, palabra:"POLI",    ac:["MUCHOS"]},
+  {n:22, palabra:"NOSTOS",  ac:["REGRESO"]},
+  {n:23, palabra:"JERO",    ac:["SECO"]},
+  {n:24, palabra:"DIPSO",   ac:["SED"]},
+  {n:25, palabra:"DEMOS",   ac:["PUEBLO"]},
+  {n:26, palabra:"COLPOS",  ac:["VAGINA"]},
+  {n:27, palabra:"A",       ac:["SIN"]},
+  {n:28, palabra:"NEFROS",  ac:["RIÑÓN"]},
+  {n:29, palabra:"GONE",    ac:["RODILLA"]},
+  {n:30, palabra:"METRON",  ac:["MEDIDA"]},
+  {n:31, palabra:"ISTOS",   ac:["DOCTRINA"]},
+  {n:32, palabra:"PLASMA",  ac:["FORMACIÓN"]},
+  {n:33, palabra:"PTERON",  ac:["ALAS"]},
+  {n:34, palabra:"MASTOS",  ac:["SENO"]},
+  {n:35, palabra:"TOME",    ac:["CORTE"]},
+  {n:36, palabra:"OFIS",    ac:["SERPIENTE"]},
+  {n:37, palabra:"PSIQUE",  ac:["ALMA"]},
+  {n:38, palabra:"SPERMA",  ac:["SEMILLA"]},
+  {n:39, palabra:"ZORAX",   ac:["TÓRAX"]},
+  {n:40, palabra:"SPLEN",   ac:["BAZO"]},
+];
+
+const itemsPD = [
+  {n:41, palabra:"ERGONOMÍA",   resp:"D"},
+  {n:42, palabra:"CARPOLOGÍA",  resp:"D"},
+  {n:43, palabra:"CLEPTOMANÍA", resp:"D"},
+  {n:44, palabra:"JEROFAGIA",   resp:"D"},
+  {n:45, palabra:"SINARQUÍA",   resp:"D"},
+  {n:46, palabra:"GONALGIA",    resp:"D"},
+  {n:47, palabra:"AUTONOMÍA",   resp:"P"},
+  {n:48, palabra:"AFONÍA",      resp:"D"},
+  {n:49, palabra:"MICROCÉFALO", resp:"D"},
+  {n:50, palabra:"AEROPLANO",   resp:"D"},
+];
+
+/* ================= ALMACENAMIENTO LOCAL ================= */
+function guardarEstado(extra){
+  try{
+    const estado = leerEstado() || {};
+    Object.assign(estado, extra||{});
+    if(document.getElementById("pantallaExamen").classList.contains("activa")){
+      estado.respuestas = recolectarRespuestas();
+    }
+    localStorage.setItem(CLAVE_ESTADO, JSON.stringify(estado));
+  }catch(e){}
+}
+function leerEstado(){
+  try{
+    const raw = localStorage.getItem(CLAVE_ESTADO);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function borrarEstado(){
+  try{ localStorage.removeItem(CLAVE_ESTADO); }catch(e){}
+}
+function recolectarRespuestas(){
+  const r = {};
+  itemsRelacion.forEach(it=>{ const el=document.getElementById("rel_"+it.n); if(el) r["rel_"+it.n]=el.value; });
+  significados.forEach(s=>{ const el=document.getElementById("sig_"+s.n); if(el) r["sig_"+s.n]=el.value; });
+  itemsPD.forEach(p=>{ const el=document.getElementById("pd_"+p.n); if(el) r["pd_"+p.n]=el.value; });
+  return r;
+}
+function restaurarRespuestas(r){
+  if(!r) return;
+  Object.keys(r).forEach(k=>{
+    const el = document.getElementById(k);
+    if(el) el.value = r[k];
+  });
+}
+
+/* ================= UTILIDADES ================= */
+function normalizarEstricto(t){
+  return (t||"").toString().trim().toUpperCase().replace(/\s+/g," ");
+}
+function esc(t){
+  return (t||"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* ================= RENDER ================= */
+function construirExamen(){
+  let h1 = "";
+  itemsRelacion.forEach(it=>{
+    h1 += '<div class="item-rel"><span>'+it.n+'.</span><span>(<input class="par-input" id="rel_'+it.n+'" maxlength="1" type="text">)</span><span>'+it.texto+'</span></div>';
+  });
+  document.getElementById("colItems").innerHTML = h1;
+
+  let hOps = "";
+  opcionesRelacion.forEach(op=>{
+    hOps += '<div class="op"><b>'+op.l+')</b><span>'+op.texto+'</span></div>';
+  });
+  document.getElementById("colOpciones").innerHTML = hOps;
+
+  let h2 = "";
+  significados.forEach(s=>{
+    h2 += '<div class="raiz"><span class="num">'+s.n+'.</span><span class="palabra">'+s.palabra+'</span><input id="sig_'+s.n+'" type="text"></div>';
+  });
+  document.getElementById("gridSignificados").innerHTML = h2;
+
+  let h3 = "";
+  itemsPD.forEach(p=>{
+    h3 += '<div class="pd-item"><span class="num">'+p.n+'.</span><span class="palabra">'+p.palabra+'</span><span>(<input class="pd-input" id="pd_'+p.n+'" maxlength="1" type="text">)</span></div>';
+  });
+  document.getElementById("gridPD").innerHTML = h3;
+
+  document.querySelectorAll("#pantallaExamen input").forEach(inp=>{
+    inp.addEventListener("input", ()=>guardarEstado());
+  });
+}
+
+/* ================= TEMPORIZADOR (hora real, anti-trampa) ================= */
+let intervalo = null;
+let inicioMs = null;
+
+function segundosRestantes(){
+  const transcurridos = Math.floor((Date.now() - inicioMs)/1000);
+  return Math.max(0, DURACION_SEG - transcurridos);
+}
+function iniciarReloj(){
+  actualizarReloj();
+  intervalo = setInterval(()=>{
+    actualizarReloj();
+    if(segundosRestantes()<=0){
+      clearInterval(intervalo);
+      enviarExamen(true);
+    }
+  },1000);
+}
+function actualizarReloj(){
+  const seg = segundosRestantes();
+  const m = String(Math.floor(seg/60)).padStart(2,"0");
+  const s = String(seg%60).padStart(2,"0");
+  const r = document.getElementById("reloj");
+  r.textContent = m+":"+s;
+  if(seg<=300) r.classList.add("alerta");
+}
+
+/* ================= FLUJO ================= */
+let nombreAlumno = "";
+let examenEnviado = false;
+let ultimoResultado = null;
+
+function iniciarExamen(){
+  const inp = document.getElementById("inpNombre");
+  const val = inp.value.trim();
+  if(val.length < 2){
+    document.getElementById("errNombre").style.display = "block";
+    inp.focus();
+    return;
+  }
+  nombreAlumno = val;
+  inicioMs = Date.now();
+  guardarEstado({nombre:nombreAlumno, inicio:inicioMs, enviado:false});
+  activarPantallaCompleta();
+  document.getElementById("lblAlumno").textContent = nombreAlumno;
+  construirExamen();
+  cambiarPantalla("pantallaExamen");
+  window.scrollTo(0,0);
+  iniciarReloj();
+}
+
+function cambiarPantalla(id){
+  document.querySelectorAll(".pantalla").forEach(p=>p.classList.remove("activa"));
+  document.getElementById(id).classList.add("activa");
+}
+
+function pedirEnvio(){
+  if(examenEnviado) return;
+  abrirModal("modalEnvio");
+}
+
+/* ================= CALIFICACIÓN ================= */
+function enviarExamen(porTiempo){
+  if(examenEnviado) return;
+  examenEnviado = true;
+  cerrarModal("modalEnvio");
+  if(intervalo) clearInterval(intervalo);
+
+  let aciertos = 0;
+  const detalle = {s1:[], s2:[], s3:[]};
+
+  itemsRelacion.forEach(it=>{
+    const el = document.getElementById("rel_"+it.n);
+    const v = el ? (el.value||"").trim().toUpperCase() : "";
+    const ok = v === it.resp;
+    if(ok) aciertos++;
+    detalle.s1.push({n:it.n, texto:it.texto, tu:v||"—", correcta:it.resp, ok});
+  });
+
+  significados.forEach(s=>{
+    const el = document.getElementById("sig_"+s.n);
+    const raw = el ? (el.value||"").trim() : "";
+    const v = normalizarEstricto(raw);
+    const ok = v !== "" && s.ac.some(a => normalizarEstricto(a) === v);
+    if(ok) aciertos++;
+    detalle.s2.push({n:s.n, palabra:s.palabra, tu:raw||"—", correcta:s.ac[0], ok});
+  });
+
+  itemsPD.forEach(p=>{
+    const el = document.getElementById("pd_"+p.n);
+    const v = el ? (el.value||"").trim().toUpperCase() : "";
+    const ok = v === p.resp;
+    if(ok) aciertos++;
+    detalle.s3.push({n:p.n, palabra:p.palabra, tu:v||"—", correcta:p.resp, ok});
+  });
+
+  const total = 50;
+  const porcentaje = Math.round((aciertos/total)*1000)/10;
+  const calif = Math.round((aciertos/total)*100)/10;
+  const fecha = new Date().toLocaleString("es-MX",{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+  ultimoResultado = {aciertos, total, porcentaje, calif, fecha, detalle, porTiempo:porTiempo===true, nombre:nombreAlumno};
+  guardarEstado({enviado:true, resultado:ultimoResultado});
+
+  mostrarResultados();
+  enviarAGoogleForms();
+}
+
+function mostrarResultados(){
+  const r = ultimoResultado;
+  if(!r) return;
+
+  const fila = (d, conPalabra)=>{
+    const cls = d.ok ? "rev-ok" : "rev-mal";
+    let c = '<span class="ico" style="color:'+(d.ok?'var(--verde)':'var(--rojo)')+'">'+(d.ok?'✔':'✗')+'</span>';
+    c += conPalabra ? '<b>'+d.n+'. '+esc(d.palabra)+'</b>' : '<b>'+d.n+'.</b> '+esc(d.texto);
+    c += ' — Tu respuesta: <span class="'+(d.ok?'correcta':'tu')+'">'+esc(d.tu)+'</span>';
+    if(!d.ok) c += ' · Correcta: <span class="correcta">'+esc(d.correcta)+'</span>';
+    return '<div class="rev-item '+cls+'">'+c+'</div>';
+  };
+
+  const html =
+    '<div class="header-escuela"><h1>ESCUELA DE BACHILLERES GREGG · 30PBH0472B</h1><p>SISTEMA: ESCOLARIZADO · TURNO: MATUTINO · ZONA: 6</p></div>'+
+    '<div class="resumen-final"><h2>Resultados del examen</h2>'+
+    '<p style="margin:0;">Etimologías Grecolatinas · 6° CS · Lic. Imelda Ataxca Jara</p>'+
+    (r.porTiempo?'<p style="margin:8px 0 0;color:#ffd9d9;">⏱ El tiempo se agotó: el examen se envió automáticamente.</p>':'')+
+    '<div class="marcador">'+
+    '<div class="caja"><span class="n">'+r.aciertos+'/'+r.total+'</span><span class="l">Aciertos</span></div>'+
+    '<div class="caja"><span class="n">'+r.porcentaje+'%</span><span class="l">% Examen</span></div>'+
+    '<div class="caja"><span class="n">'+r.calif.toFixed(1)+'</span><span class="l">Calificación</span></div>'+
+    '</div></div>'+
+    '<div class="seccion"><div style="font-size:14px;margin-bottom:6px;"><b>Alumno:</b> '+esc(r.nombre)+'</div>'+
+    '<div style="font-size:14px;"><b>Fecha:</b> '+esc(r.fecha)+'</div></div>'+
+    '<div class="seccion"><h3>I. Relacionar columnas</h3>'+r.detalle.s1.map(d=>fila(d,false)).join("")+'</div>'+
+    '<div class="seccion"><h3>II. Significados de raíces griegas</h3>'+r.detalle.s2.map(d=>fila(d,true)).join("")+'</div>'+
+    '<div class="seccion"><h3>III. Pseudoprefijo (P) / Pseudodesinencia (D)</h3>'+r.detalle.s3.map(d=>fila(d,true)).join("")+'</div>';
+
+  document.getElementById("contenidoResultados").innerHTML = html;
+  cambiarPantalla("pantallaResultados");
+  window.scrollTo(0,0);
+}
+
+/* ================= PDF GENERADO DIRECTO (sin captura de pantalla) ================= */
+function nombrePDF(){
+  const r = ultimoResultado;
+  return "Examen_Etimologias_"+((r&&r.nombre)||"alumno").replace(/\s+/g,"_")+".pdf";
+}
+function descargarPDF(){
+  const doc = construirPDF();
+  if(doc) doc.save(nombrePDF());
+}
+function construirPDF(){
+  const r = ultimoResultado;
+  if(!r) return null;
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    alert("No se pudo cargar el generador de PDF. Verifica la conexión a internet y vuelve a intentar.");
+    return null;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:"mm", format:"a4", orientation:"portrait"});
+  const ancho = 210, margen = 14, anchoUtil = ancho - margen*2;
+  let y = 0;
+
+  const AZUL = [31,58,95], AZUL2 = [44,82,130], VERDE = [47,133,90], ROJO = [197,48,48], NEGRO = [26,26,26], GRIS=[107,114,128];
+
+  function nuevaPaginaSiHaceFalta(altura){
+    if(y + altura > 283){
+      doc.addPage();
+      y = 14;
+    }
+  }
+  function tituloSeccion(txt){
+    nuevaPaginaSiHaceFalta(12);
+    doc.setFillColor.apply(doc, [AZUL2[0],AZUL2[1],AZUL2[2]]);
+    doc.roundedRect(margen, y, anchoUtil, 8, 1.5, 1.5, "F");
+    doc.setTextColor(255,255,255);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    doc.text(txt, margen+3, y+5.5);
+    y += 12;
+  }
+  function lineaResultado(d, conPalabra){
+    const etiqueta = conPalabra ? (d.n+". "+d.palabra) : (d.n+". "+d.texto);
+    let texto = etiqueta + "  |  Tu respuesta: " + d.tu;
+    if(!d.ok) texto += "  |  Correcta: " + d.correcta;
+    doc.setFontSize(9);
+    doc.setFont("helvetica","normal");
+    const lineas = doc.splitTextToSize(texto, anchoUtil - 10);
+    const alto = lineas.length * 4.4 + 3;
+    nuevaPaginaSiHaceFalta(alto);
+    /* marca de correcto/incorrecto */
+    doc.setFont("helvetica","bold");
+    if(d.ok){ doc.setTextColor.apply(doc, VERDE); doc.text("OK", margen, y+3.5); }
+    else{ doc.setTextColor.apply(doc, ROJO); doc.text("X", margen+1, y+3.5); }
+    doc.setFont("helvetica","normal");
+    doc.setTextColor.apply(doc, NEGRO);
+    doc.text(lineas, margen+8, y+3.5);
+    y += alto;
+  }
+
+  /* Encabezado */
+  doc.setFillColor.apply(doc, AZUL);
+  doc.rect(0, 0, ancho, 30, "F");
+  doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(13);
+  doc.text("ESCUELA DE BACHILLERES GREGG · 30PBH0472B", ancho/2, 11, {align:"center"});
+  doc.setFontSize(9);
+  doc.setFont("helvetica","normal");
+  doc.text("SISTEMA: ESCOLARIZADO · TURNO: MATUTINO · ZONA: 6", ancho/2, 17, {align:"center"});
+  doc.text("Examen Sumario · Etimologías Grecolatinas · 6° CS · Lic. Imelda Ataxca Jara", ancho/2, 23, {align:"center"});
+  y = 38;
+
+  /* Datos del alumno y calificación */
+  doc.setTextColor.apply(doc, NEGRO);
+  doc.setFont("helvetica","bold"); doc.setFontSize(11);
+  doc.text("Alumno: ", margen, y);
+  doc.setFont("helvetica","normal");
+  doc.text(r.nombre, margen+20, y);
+  y += 6;
+  doc.setFont("helvetica","bold");
+  doc.text("Fecha: ", margen, y);
+  doc.setFont("helvetica","normal");
+  doc.text(r.fecha, margen+20, y);
+  y += 9;
+
+  /* Cajas de puntaje */
+  const cajas = [
+    {t:"ACIERTOS", v:r.aciertos+" / "+r.total},
+    {t:"% EXAMEN", v:r.porcentaje+"%"},
+    {t:"CALIFICACIÓN", v:r.calif.toFixed(1)}
+  ];
+  const anchoCaja = (anchoUtil - 12)/3;
+  cajas.forEach((c,i)=>{
+    const x = margen + i*(anchoCaja+6);
+    doc.setFillColor(247,245,239);
+    doc.setDrawColor(216,210,196);
+    doc.roundedRect(x, y, anchoCaja, 18, 2, 2, "FD");
+    doc.setTextColor.apply(doc, AZUL);
+    doc.setFont("helvetica","bold"); doc.setFontSize(14);
+    doc.text(String(c.v), x+anchoCaja/2, y+8.5, {align:"center"});
+    doc.setTextColor.apply(doc, GRIS);
+    doc.setFontSize(7.5);
+    doc.text(c.t, x+anchoCaja/2, y+14.5, {align:"center"});
+  });
+  y += 24;
+
+  if(r.porTiempo){
+    doc.setTextColor.apply(doc, ROJO);
+    doc.setFontSize(9);
+    doc.setFont("helvetica","bold");
+    doc.text("Nota: el examen se envió automáticamente al agotarse el tiempo.", margen, y);
+    y += 7;
+  }
+
+  tituloSeccion("I. RELACIONAR COLUMNAS");
+  r.detalle.s1.forEach(d=>lineaResultado(d,false));
+  y += 3;
+  tituloSeccion("II. SIGNIFICADOS DE RAÍCES GRIEGAS");
+  r.detalle.s2.forEach(d=>lineaResultado(d,true));
+  y += 3;
+  tituloSeccion("III. PSEUDOPREFIJO (P) / PSEUDODESINENCIA (D)");
+  r.detalle.s3.forEach(d=>lineaResultado(d,true));
+
+  return doc;
+}
+
+/* ================= ENVÍO A LA HOJA DE CÁLCULO (Apps Script) ================= */
+/* Resumen cualitativo: cómo le fue por sección y valoración general */
+function resumenTexto(){
+  const r = ultimoResultado;
+  if(!r) return "";
+
+  function pct(arr){
+    const ok = arr.filter(d=>d.ok).length;
+    return { ok, total:arr.length, p: Math.round((ok/arr.length)*100) };
+  }
+  const secs = [
+    {nombre:"I. Relacionar columnas", d:pct(r.detalle.s1)},
+    {nombre:"II. Significados de raíces griegas", d:pct(r.detalle.s2)},
+    {nombre:"III. Pseudoprefijo / Pseudodesinencia", d:pct(r.detalle.s3)},
+  ];
+
+  /* mejor y peor sección por porcentaje */
+  let mejor = secs[0], peor = secs[0];
+  secs.forEach(s=>{
+    if(s.d.p > mejor.d.p) mejor = s;
+    if(s.d.p < peor.d.p) peor = s;
+  });
+
+  /* valoración general */
+  const pg = r.porcentaje;
+  let valoracion;
+  if(pg >= 90) valoracion = "Excelente";
+  else if(pg >= 80) valoracion = "Muy bien";
+  else if(pg >= 70) valoracion = "Bien, dentro de lo esperado";
+  else if(pg >= 60) valoracion = "Suficiente, puede mejorar";
+  else valoracion = "Más bajo de lo esperado";
+
+  let t = "Valoración general: "+valoracion+" ("+pg+"%). ";
+  t += "Mejor sección: "+mejor.nombre+" ("+mejor.d.p+"%). ";
+  if(peor.nombre === mejor.nombre){
+    t += "Desempeño parejo en todas las secciones.";
+  }else{
+    t += "Sección a reforzar: "+peor.nombre+" ("+peor.d.p+"%).";
+  }
+  return t;
+}
+
+function envioConfigurado(){
+  return typeof SCRIPT_URL === "string" && SCRIPT_URL.indexOf("PEGA_AQUI") === -1 && SCRIPT_URL.indexOf("script.google.com") !== -1;
+}
+
+function enviarAGoogleForms(){
+  const r = ultimoResultado;
+  if(!r) return;
+  const estado = document.getElementById("estadoEnvio");
+
+  if(!envioConfigurado()){
+    estado.className = "estado-envio info";
+    estado.textContent = "ℹ El envío a la maestra aún no está configurado. Descarga el PDF y entrégalo como te indique tu profesor(a).";
+    return;
+  }
+
+  estado.className = "estado-envio info";
+  estado.textContent = "Enviando resultados a la maestra…";
+
+  const payload = {
+    alumno: r.nombre,
+    fecha: r.fecha,
+    aciertos: r.aciertos+" de "+r.total,
+    porcentaje: r.porcentaje+"%",
+    calificacion: r.calif.toFixed(1),
+    detalle: resumenTexto()
+  };
+
+  /* Adjuntar el PDF (mismo contenido que el botón Descargar) como base64 puro */
+  try{
+    const doc = construirPDF();
+    if(doc){
+      payload.pdfBase64 = doc.output("datauristring").split(",")[1];
+      payload.pdfNombre = nombrePDF();
+    }
+  }catch(err){ /* si falla el PDF, igual se envían los datos */ }
+
+  /* Envío como JSON en el cuerpo (evita el límite/corrupción de e.parameter) */
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data && data.status === "OK"){
+      estado.className = "estado-envio ok";
+      estado.textContent = "✔ Resultados y PDF enviados a la maestra correctamente.";
+      guardarEstado({enviadoMaestra:true});
+    }else{
+      estado.className = "estado-envio error";
+      estado.textContent = "✗ El servidor reportó un error: " + ((data && data.message) || "desconocido") + ". Descarga el PDF y entrégalo, o reintenta.";
+    }
+  })
+  .catch(() => {
+    /* Si el navegador no dejó leer la respuesta (CORS), reenviar en modo ciego */
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      estado.className = "estado-envio info";
+      estado.textContent = "ℹ Los resultados se enviaron. Verifica con tu profesor(a) que hayan llegado, o descarga el PDF como respaldo.";
+      guardarEstado({enviadoMaestra:true});
+    })
+    .catch(() => {
+      estado.className = "estado-envio error";
+      estado.textContent = "✗ No se pudieron enviar los resultados (revisa la conexión a internet). Descarga el PDF y entrégalo.";
+    });
+  });
+}
+function reenviarMaestra(){ enviarAGoogleForms(); }
+
+/* ================= MODALES / PANTALLA COMPLETA ================= */
+function abrirModal(id){ document.getElementById(id).classList.add("activa"); }
+function cerrarModal(id){ document.getElementById(id).classList.remove("activa"); }
+
+function activarPantallaCompleta(){
+  const el = document.documentElement;
+  try{
+    if(!document.fullscreenElement){
+      const fn = el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
+      if(fn) fn.call(el);
+    }
+  }catch(e){}
+}
+
+/* Reinicio oculto del docente: Ctrl+Alt+G y clave */
+function confirmarReinicioDocente(){
+  const clave = document.getElementById("inpClaveDocente").value;
+  if(clave === CLAVE_DOCENTE){
+    borrarEstado();
+    location.reload();
+  }else{
+    document.getElementById("errClave").style.display = "block";
+  }
+}
+
+/* ================= PROTECCIONES ================= */
+/* Acceso docente: presiona la tecla D cinco veces seguidas (rápido) */
+let secuenciaDocente = [];
+document.addEventListener("keydown", function(e){
+  const enModal = document.getElementById("modalDocente").classList.contains("activa");
+  const escribiendo = document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA");
+  if(!enModal && !escribiendo && (e.key === "d" || e.key === "D")){
+    const ahora = Date.now();
+    secuenciaDocente = secuenciaDocente.filter(t => ahora - t < 1500);
+    secuenciaDocente.push(ahora);
+    if(secuenciaDocente.length >= 5){
+      secuenciaDocente = [];
+      document.getElementById("inpClaveDocente").value = "";
+      document.getElementById("errClave").style.display = "none";
+      abrirModal("modalDocente");
+    }
+  }
+  if(e.key === "Escape"){
+    const examenActivo = document.getElementById("pantallaExamen").classList.contains("activa");
+    if(examenActivo && !examenEnviado){
+      guardarEstado();
+      abrirModal("modalEscape");
+    }
+  }
+});
+window.addEventListener("beforeunload", function(e){
+  const examenActivo = document.getElementById("pantallaExamen").classList.contains("activa");
+  if(examenActivo && !examenEnviado){
+    guardarEstado();
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+setInterval(()=>{
+  if(document.getElementById("pantallaExamen").classList.contains("activa") && !examenEnviado){
+    guardarEstado();
+  }
+},5000);
+
+document.getElementById("inpNombre").addEventListener("keydown",function(e){
+  if(e.key==="Enter") iniciarExamen();
+});
+document.getElementById("inpClaveDocente").addEventListener("keydown",function(e){
+  if(e.key==="Enter") confirmarReinicioDocente();
+});
+
+/* ================= RESTAURACIÓN AL ABRIR ================= */
+(function restaurarAlAbrir(){
+  const estado = leerEstado();
+  if(!estado || !estado.nombre) return;
+
+  nombreAlumno = estado.nombre;
+
+  if(estado.enviado && estado.resultado){
+    examenEnviado = true;
+    ultimoResultado = estado.resultado;
+    mostrarResultados();
+    return;
+  }
+
+  if(estado.inicio){
+    inicioMs = estado.inicio;
+    document.getElementById("lblAlumno").textContent = nombreAlumno;
+    construirExamen();
+    restaurarRespuestas(estado.respuestas);
+    cambiarPantalla("pantallaExamen");
+
+    if(segundosRestantes()<=0){
+      enviarExamen(true);
+    }else{
+      iniciarReloj();
+    }
+  }
+})();
+</script>
+</body>
+</html>
